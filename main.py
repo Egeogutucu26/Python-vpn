@@ -173,37 +173,41 @@ def main_loop():
         print("Durduruldu. Çıkılıyor.")
         sys.exit(0)
 
-if __name__ == "__main__":
-    print("IP + Location bot başlatılıyor...")
-    main_loop()
-# VPN kontrol API
-vpn_url = f"https://vpnapi.io/api/{ip}?key=free"
-
-vpn_data = requests.get(vpn_url).json()
-
-is_vpn = vpn_data["security"]["vpn"]
-proxy = vpn_data["security"]["proxy"]
-tor = vpn_data["security"]["tor"]
-
-print(f"VPN Kullanımı: {is_vpn}")
-print(f"Proxy: {proxy}")
-print(f"TOR: {tor}")
-from ping3 import ping
-import speedtest
-
 def speed_test():
     try:
+        import speedtest
+
         st = speedtest.Speedtest()
         st.get_best_server()
         download = st.download() / 1_000_000  # Mbps
         upload = st.upload() / 1_000_000      # Mbps
         return download, upload
-    except Exception as e:
+    except Exception:
         return None, None
 
 def ping_test(host="google.com"):
     try:
+        from ping3 import ping
+
         p = ping(host)
+        if not p:  # None: zaman aşımı, False: sunucu bulunamadı
+            return None
         return round(p * 1000, 2)  # ms
-    except:
+    except Exception:
         return None
+
+def network_test():
+    ms = ping_test()
+    print("Ping:", f"{ms} ms" if ms is not None else "ölçülemedi")
+    download, upload = speed_test()
+    if download is None:
+        print("Hız testi: ölçülemedi")
+    else:
+        print(f"İndirme: {download:.1f} Mbps\nYükleme: {upload:.1f} Mbps")
+
+if __name__ == "__main__":
+    if "--test" in sys.argv[1:]:
+        network_test()
+    else:
+        print("IP + Location bot başlatılıyor...")
+        main_loop()

@@ -1,7 +1,12 @@
 [project]
-name = "python-template"
+name = "python-vpn-monitor"
 version = "0.1.0"
-description = ""
-authors = ["Your Name <you@example.com>"]
+description = "Public IP, location and connection monitor with CSV logging"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "requests",
+    "python-dotenv",
+    "pandas",
+    "speedtest-cli",
+    "ping3",
+]

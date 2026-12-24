@@ -1,7 +1,5 @@
 requests
 python-dotenv
 pandas
-requests
 speedtest-cli
 ping3
-speedtest
